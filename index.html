@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NEBULA — Mind Universe</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background:
+        radial-gradient(circle at 50% 50%, #17153a 0%, #080817 45%, #03030b 100%);
+    color: white;
+    overflow: hidden;
+}
+
+/* STAR FIELD */
+#stars {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+}
+
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.7;
+    animation: twinkle 3s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+}
+
+/* HEADER */
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 25px;
+
+    background: rgba(5, 5, 20, 0.65);
+    backdrop-filter: blur(15px);
+
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+
+    z-index: 10;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: #aaa;
+}
+
+/* TOOLBAR */
+.toolbar {
+    position: fixed;
+    top: 90px;
+    left: 25px;
+
+    display: flex;
+    gap: 10px;
+
+    z-index: 20;
+}
+
+button {
+    border: none;
+    color: white;
+    background: rgba(255,255,255,0.08);
+
+    padding: 11px 15px;
+
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    border: 1px solid rgba(255,255,255,0.1);
+
+    transition: 0.2s;
+}
+
+button:hover {
+    background: rgba(167,139,250,0.25);
+    transform: translateY(-2px);
+}
+
+/* UNIVERSE */
+#universe {
+    position: absolute;
+
+    top: 70px;
+    left: 0;
+
+    width: 100vw;
+    height: calc(100vh - 70px);
+
+    overflow: hidden;
+
+    cursor: grab;
+}
+
+#universe:active {
+    cursor: grabbing;
+}
+
+#world {
+    position: absolute;
+
+    width: 3000px;
+    height: 2000px;
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%, -50%)
+        scale(1);
+
+    transform-origin: center;
+}
+
+/* CONNECTIONS */
+#connections {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+}
+
+/* NODE */
+.node {
+    position: absolute;
+
+    min-width: 150px;
+    max-width: 220px;
+
+    padding: 18px;
+
+    border-radius: 20px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(124,58,237,0.35),
+            rgba(30,20,70,0.8)
+        );
+
+    border: 1px solid rgba(167,139,250,0.5);
+
+    box-shadow:
+        0 0 30px rgba(124,58,237,0.25);
+
+    cursor: pointer;
+
+    user-select: none;
+
+    backdrop-filter: blur(10px);
+
+    transition: box-shadow 0.2s;
+}
+
+.node:hover {
+    box-shadow:
+        0 0 45px rgba(167,139,250,0.6);
+}
+
+.node.selected {
+    border-color: #fff;
+
+    box-shadow:
+        0 0 50px rgba(167,139,250,0.9);
+}
+
+.node-title {
+    font-size: 16px;
+    font-weight: bold;
+
+    margin-bottom: 8px;
+}
+
+.node-text {
+    font-size: 12px;
+    color: #bbb;
+}
+
+/* CENTRAL NODE */
+.core {
+    border-radius: 50%;
+
+    width: 190px;
+    height: 190px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    background:
+        radial-gradient(
+            circle,
+            #8b5cf6 0%,
+            #4c1d95 35%,
+            #12052d 75%
+        );
+
+    border: 2px solid rgba(255,255,255,0.5);
+
+    box-shadow:
+        0 0 60px rgba(139,92,246,0.8),
+        0 0 120px rgba(139,92,246,0.4);
+}
+
+.core .node-title {
+    font-size: 20px;
+}
+
+/* PANEL */
+.panel {
+    position: fixed;
+
+    right: 25px;
+    top: 90px;
+
+    width: 280px;
+
+    padding: 20px;
+
+    border-radius: 20px;
+
+    background: rgba(8,8,25,0.8);
+
+    backdrop-filter: blur(20px);
+
+    border: 1px solid rgba(255,255,255,0.1);
+
+    z-index: 20;
+}
+
+.panel h2 {
+    margin-bottom: 15px;
+}
+
+input, textarea {
+    width: 100%;
+
+    padding: 12px;
+
+    margin-bottom: 10px;
+
+    border-radius: 10px;
+
+    border: 1px solid rgba(255,255,255,0.1);
+
+    background: rgba(255,255,255,0.07);
+
+    color: white;
+
+    outline: none;
+}
+
+textarea {
+    height: 80px;
+
+    resize: none;
+}
+
+.add-btn {
+    width: 100%;
+
+    background:
+        linear-gradient(
+            135deg,
+            #7c3aed,
+            #4c1d95
+        );
+}
+
+.hint {
+    position: fixed;
+
+    bottom: 20px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    font-size: 12px;
+
+    color: #777;
+
+    z-index: 10;
+}
+
+.zoom {
+    position: fixed;
+
+    bottom: 25px;
+    right: 25px;
+
+    display: flex;
+    gap: 5px;
+
+    z-index: 20;
+}
+
+.zoom button {
+    width: 40px;
+    height: 40px;
+
+    padding: 0;
+}
+
+/* MOBILE */
+@media(max-width: 700px) {
+
+    .panel {
+        width: calc(100% - 30px);
+
+        right: 15px;
+
+        top: auto;
+        bottom: 70px;
+    }
+
+    .toolbar {
+        top: 80px;
+        left: 15px;
+    }
+
+    .subtitle {
+        display: none;
+    }
+
+    .node {
+        min-width: 130px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="stars"></div>
+
+<header>
+
+    <div>
+        <div class="logo">
+            ✦ <span>NEBULA</span>
+        </div>
+
+        <div class="subtitle">
+            YOUR MIND, UNFOLDED
+        </div>
+    </div>
+
+</header>
+
+<!-- TOOLBAR -->
+
+<div class="toolbar">
+
+    <button onclick="resetView()">
+        🌌 Reset
+    </button>
+
+    <button onclick="clearUniverse()">
+        🗑️ Clear
+    </button>
+
+</div>
+
+
+<!-- UNIVERSE -->
+
+<div id="universe">
+
+    <div id="world">
+
+        <svg id="connections"></svg>
+
+        <!-- CORE -->
+
+        <div
+            class="node core"
+            id="core"
+            style="
+                left: 1400px;
+                top: 900px;
+            "
+        >
+
+            <div>
+
+                <div class="node-title">
+                    ✦ MY UNIVERSE
+                </div>
+
+                <div class="node-text">
+                    Every idea begins somewhere.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ADD PANEL -->
+
+<div class="panel">
+
+    <h2>💭 New Thought</h2>
+
+    <input
+        id="title"
+        placeholder="Nama ide..."
+    >
+
+    <textarea
+        id="description"
+        placeholder="Ceritakan sedikit tentang ide ini..."
+    ></textarea>
+
+    <button
+        class="add-btn"
+        onclick="addNode()"
+    >
+        ✨ Create Thought
+    </button>
+
+</div>
+
+
+<div class="hint">
+    Drag ide untuk memindahkannya • Klik dua ide untuk menghubungkan
+</div>
+
+
+<div class="zoom">
+
+    <button onclick="zoomIn()">+</button>
+
+    <button onclick="zoomOut()">−</button>
+
+</div>
+
+
+<script>
+
+/* =========================
+   STAR GENERATOR
+========================= */
+
+const stars = document.getElementById("stars");
+
+for(let i = 0; i < 120; i++){
+
+    const star = document.createElement("div");
+
+    star.className = "star";
+
+    star.style.left =
+        Math.random() * 100 + "%";
+
+    star.style.top =
+        Math.random() * 100 + "%";
+
+    star.style.animationDelay =
+        Math.random() * 3 + "s";
+
+    stars.appendChild(star);
+}
+
+
+/* =========================
+   VARIABLES
+========================= */
+
+const world =
+    document.getElementById("world");
+
+const universe =
+    document.getElementById("universe");
+
+const svg =
+    document.getElementById("connections");
+
+let nodes =
+    JSON.parse(localStorage.getItem("nebulaNodes")) || [];
+
+let connections =
+    JSON.parse(localStorage.getItem("nebulaConnections")) || [];
+
+let zoom = 1;
+
+let selectedNode = null;
+
+
+/* =========================
+   CREATE NODE
+========================= */
+
+function addNode(){
+
+    const title =
+        document.getElementById("title").value.trim();
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    if(!title){
+
+        alert("Tulis nama idenya dulu!");
+
+        return;
+    }
+
+    const node = {
+
+        id: Date.now(),
+
+        title: title,
+
+        description:
+            description || "A new thought...",
+
+        x:
+            1200 + Math.random() * 500,
+
+        y:
+            600 + Math.random() * 500
+
+    };
+
+    nodes.push(node);
+
+    save();
+
+    renderNode(node);
+
+    document.getElementById("title").value = "";
+
+    document.getElementById("description").value = "";
+}
+
+
+/* =========================
+   RENDER NODE
+========================= */
+
+function renderNode(data){
+
+    const element =
+        document.createElement("div");
+
+    element.className = "node";
+
+    element.dataset.id = data.id;
+
+    element.style.left =
+        data.x + "px";
+
+    element.style.top =
+        data.y + "px";
+
+    element.innerHTML = `
+
+        <div class="node-title">
+            ${escapeHTML(data.title)}
+        </div>
+
+        <div class="node-text">
+            ${escapeHTML(data.description)}
+        </div>
+
+    `;
+
+    world.appendChild(element);
+
+    makeDraggable(element, data);
+
+    element.addEventListener("click", function(e){
+
+        e.stopPropagation();
+
+        selectNode(data.id);
+
+    });
+}
+
+
+/* =========================
+   ESCAPE HTML
+========================= */
+
+function escapeHTML(text){
+
+    const div =
+        document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+}
+
+
+/* =========================
+   SELECT NODE
+========================= */
+
+function selectNode(id){
+
+    const element =
+        document.querySelector(
+            `[data-id="${id}"]`
+        );
+
+    if(!selectedNode){
+
+        selectedNode = id;
+
+        element.classList.add("selected");
+
+        return;
+    }
+
+    if(selectedNode === id){
+
+        element.classList.remove("selected");
+
+        selectedNode = null;
+
+        return;
+    }
+
+    connections.push({
+
+        from: selectedNode,
+
+        to: id
+
+    });
+
+    document
+        .querySelector(
+            `[data-id="${selectedNode}"]`
+        )
+        .classList.remove("selected");
+
+    selectedNode = null;
+
+    save();
+
+    drawConnections();
+}
+
+
+/* =========================
+   DRAGGING
+========================= */
+
+function makeDraggable(element, data){
+
+    let dragging = false;
+
+    let offsetX = 0;
+
+    let offsetY = 0;
+
+
+    element.addEventListener(
+        "mousedown",
+        function(e){
+
+            dragging = true;
+
+            offsetX =
+                e.clientX / zoom
+                - data.x;
+
+            offsetY =
+                e.clientY / zoom
+                - data.y;
+
+            element.style.cursor =
+                "grabbing";
+
+        }
+    );
+
+
+    window.addEventListener(
+        "mousemove",
+        function(e){
+
+            if(!dragging)
+                return;
+
+            data.x =
+                e.clientX / zoom
+                - offsetX;
+
+            data.y =
+                e.clientY / zoom
+                - offsetY;
+
+            element.style.left =
+                data.x + "px";
+
+            element.style.top =
+                data.y + "px";
+
+            drawConnections();
+
+        }
+    );
+
+
+    window.addEventListener(
+        "mouseup",
+        function(){
+
+            if(dragging){
+
+                dragging = false;
+
+                element.style.cursor =
+                    "pointer";
+
+                save();
+
+            }
+
+        }
+    );
+}
+
+
+/* =========================
+   CONNECTIONS
+========================= */
+
+function drawConnections(){
+
+    svg.innerHTML = "";
+
+    connections.forEach(connection => {
+
+        const from =
+            nodes.find(
+                n => n.id === connection.from
+            );
+
+        const to =
+            nodes.find(
+                n => n.id === connection.to
+            );
+
+        if(!from || !to)
+            return;
+
+
+        const line =
+            document.createElementNS(
+                "http://www.w3.org/2000/svg",
+                "line"
+            );
+
+
+        line.setAttribute(
+            "x1",
+            from.x + 80
+        );
+
+        line.setAttribute(
+            "y1",
+            from.y + 40
+        );
+
+        line.setAttribute(
+            "x2",
+            to.x + 80
+        );
+
+        line.setAttribute(
+            "y2",
+            to.y + 40
+        );
+
+        line.setAttribute(
+            "stroke",
+            "#8b5cf6"
+        );
+
+        line.setAttribute(
+            "stroke-width",
+            "3"
+        );
+
+        line.setAttribute(
+            "stroke-opacity",
+            "0.5"
+        );
+
+
+        svg.appendChild(line);
+
+    });
+}
+
+
+/* =========================
+   SAVE
+========================= */
+
+function save(){
+
+    localStorage.setItem(
+        "nebulaNodes",
+        JSON.stringify(nodes)
+    );
+
+    localStorage.setItem(
+        "nebulaConnections",
+        JSON.stringify(connections)
+    );
+}
+
+
+/* =========================
+   LOAD
+========================= */
+
+function load(){
+
+    nodes.forEach(
+        renderNode
+    );
+
+    drawConnections();
+
+}
+
+
+/* =========================
+   ZOOM
+========================= */
+
+function zoomIn(){
+
+    zoom += 0.1;
+
+    if(zoom > 2)
+        zoom = 2;
+
+    world.style.transform =
+        `translate(-50%, -50%) scale(${zoom})`;
+
+}
+
+
+function zoomOut(){
+
+    zoom -= 0.1;
+
+    if(zoom < 0.4)
+        zoom = 0.4;
+
+    world.style.transform =
+        `translate(-50%, -50%) scale(${zoom})`;
+
+}
+
+
+function resetView(){
+
+    zoom = 1;
+
+    world.style.transform =
+        "translate(-50%, -50%) scale(1)";
+
+}
+
+
+/* =========================
+   CLEAR
+========================= */
+
+function clearUniverse(){
+
+    if(
+        !confirm(
+            "Hapus semua ide di universe?"
+        )
+    )
+        return;
+
+    localStorage.removeItem(
+        "nebulaNodes"
+    );
+
+    localStorage.removeItem(
+        "nebulaConnections"
+    );
+
+    location.reload();
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+load();
+
+</script>
+
+</body>
+</html>
